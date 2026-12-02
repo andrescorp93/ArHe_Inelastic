@@ -1,0 +1,190 @@
+***,ArHe original curves plus orbital angular momentum
+! Self-contained input. MOLPRO 2015.1; see README.md.
+memory,200,m
+gprint,civector,orbital=2
+gparam,dsyevd=0
+geometry={angstrom
+Ar
+He,Ar,rarhe}
+basis={
+spdfgh,1,aug-cc-pCV5Z;C;
+SP,1,EVEN,NPRIM=3,RATIO=2.5;
+spdfg,2,aug-cc-pV5Z;C;
+}
+expec,lx,ly,lz
+
+! Exact concatenation of the nine original grids, in angstrom.
+r=[1.97,1.98,1.99,2.00,2.01,2.02,2.03,2.04,2.05,2.06,2.07,2.08,2.09,2.10,2.15,2.20,2.25,2.30,2.35,2.40,2.45,2.50,2.55,2.60,2.65,2.70,2.75,2.80,2.85,2.90,3.00,3.10,3.20,3.30,3.40,3.50,3.60,3.70,3.80,3.90,4.00,4.10,4.20,4.30,4.40,4.50,4.60,4.70,4.80,4.90,5.00,5.10,5.20,5.30,5.40,5.50,5.60,5.70,5.80,5.90,6.00,6.20,6.40,6.60,6.80,7.00,7.20,7.40,7.60,7.80,8.00,8.20,8.40,8.60,8.80,9.00,9.20,9.40,9.60,9.80,10.00,10.50,11.00]
+ibegin=[1,10,19,28,37,46,55,64,73]
+iend=[9,18,27,36,45,54,63,72,83]
+
+! Reinitialize at 3 A for EACH original segment, as in arhe_so_1...9.out.
+! A single uninterrupted 83-point DIAB chain would change this protocol.
+do ibatch=1,9
+ifirst=ibegin(ibatch)
+ilast=iend(ibatch)
+! Reproduce the original 3 A initial reference for every segment.
+reforb=2140.2
+rarhe=3.0
+{rhf;start,atden;wf,20,1,2;orbital,2100.2}
+{casscf
+start,2100.2
+closed,5,1,1,0
+occ,8,3,3,0
+dynw,2
+wf,20,1,2;state,4
+wf,20,2,2;state,3
+wf,20,3,2;state,3
+wf,20,4,2;state,2
+wf,20,1,0;state,5
+wf,20,2,0;state,3
+wf,20,3,0;state,3
+wf,20,4,0;state,2
+expec2,lxlx,lyly,lzlz
+tran,lx,ly,lz
+natorb,reforb
+noextra
+}
+! Initial reference-only CI records.
+{mrci;closed,5,1,1,0;occ,8,3,3,0;wf,20,1,2;state,4;noexc;orbital,reforb;save,6001.2}
+{mrci;closed,5,1,1,0;occ,8,3,3,0;wf,20,2,2;state,3;noexc;orbital,reforb;save,6002.2}
+{mrci;closed,5,1,1,0;occ,8,3,3,0;wf,20,3,2;state,3;noexc;orbital,reforb;save,6003.2}
+{mrci;closed,5,1,1,0;occ,8,3,3,0;wf,20,4,2;state,2;noexc;orbital,reforb;save,6004.2}
+{mrci;closed,5,1,1,0;occ,8,3,3,0;wf,20,1,0;state,5;noexc;orbital,reforb;save,6005.2}
+{mrci;closed,5,1,1,0;occ,8,3,3,0;wf,20,2,0;state,3;noexc;orbital,reforb;save,6006.2}
+{mrci;closed,5,1,1,0;occ,8,3,3,0;wf,20,3,0;state,3;noexc;orbital,reforb;save,6007.2}
+{mrci;closed,5,1,1,0;occ,8,3,3,0;wf,20,4,0;state,2;noexc;orbital,reforb;save,6008.2}
+
+do i=ifirst,ilast
+rarhe=r(i)
+text,ARHE_GRID_POINT
+show,i,rarhe
+{rhf;wf,20,1,2}
+{casscf
+closed,5,1,1,0
+occ,8,3,3,0
+dynw,2
+wf,20,1,2;state,4
+wf,20,2,2;state,3
+wf,20,3,2;state,3
+wf,20,4,2;state,2
+wf,20,1,0;state,5
+wf,20,2,0;state,3
+wf,20,3,0;state,3
+wf,20,4,0;state,2
+expec2,lxlx,lyly,lzlz
+tran,lx,ly,lz
+start,reforb
+orbital,3140.2
+diab,reforb
+noextra
+}
+reforb=3140.2
+
+! Save full-MRCI ENERGD before each following NOEXC job.
+{mrci,swap;closed,5,1,1,0;occ,8,3,3,0;wf,20,1,2;state,4;orbital,diabatic}
+hlsdiag(1)=energd(1)
+hlsdiag(2)=energd(2)
+hlsdiag(3)=energd(3)
+hlsdiag(4)=energd(4)
+et11(i)=energd(1)
+et21(i)=energd(2)
+et31(i)=energd(3)
+et41(i)=energd(4)
+{mrci;closed,5,1,1,0;occ,8,3,3,0;wf,20,1,2;state,4;noexc;orbital,diabatic;save,6101.2}
+
+{mrci,swap;closed,5,1,1,0;occ,8,3,3,0;wf,20,2,2;state,3;orbital,diabatic}
+hlsdiag(5)=energd(1)
+hlsdiag(6)=energd(2)
+hlsdiag(7)=energd(3)
+et12(i)=energd(1)
+et22(i)=energd(2)
+et32(i)=energd(3)
+{mrci;closed,5,1,1,0;occ,8,3,3,0;wf,20,2,2;state,3;noexc;orbital,diabatic;save,6102.2}
+
+{mrci,swap;closed,5,1,1,0;occ,8,3,3,0;wf,20,3,2;state,3;orbital,diabatic}
+hlsdiag(8)=energd(1)
+hlsdiag(9)=energd(2)
+hlsdiag(10)=energd(3)
+et13(i)=energd(1)
+et23(i)=energd(2)
+et33(i)=energd(3)
+{mrci;closed,5,1,1,0;occ,8,3,3,0;wf,20,3,2;state,3;noexc;orbital,diabatic;save,6103.2}
+
+{mrci,swap;closed,5,1,1,0;occ,8,3,3,0;wf,20,4,2;state,2;orbital,diabatic}
+hlsdiag(11)=energd(1)
+hlsdiag(12)=energd(2)
+et14(i)=energd(1)
+et24(i)=energd(2)
+{mrci;closed,5,1,1,0;occ,8,3,3,0;wf,20,4,2;state,2;noexc;orbital,diabatic;save,6104.2}
+
+{mrci,swap;closed,5,1,1,0;occ,8,3,3,0;wf,20,1,0;state,5;orbital,diabatic}
+hlsdiag(13)=energd(1)
+hlsdiag(14)=energd(2)
+hlsdiag(15)=energd(3)
+hlsdiag(16)=energd(4)
+hlsdiag(17)=energd(5)
+es11(i)=energd(1)
+es21(i)=energd(2)
+es31(i)=energd(3)
+es41(i)=energd(4)
+es51(i)=energd(5)
+{mrci;closed,5,1,1,0;occ,8,3,3,0;wf,20,1,0;state,5;noexc;orbital,diabatic;save,6105.2}
+
+{mrci,swap;closed,5,1,1,0;occ,8,3,3,0;wf,20,2,0;state,3;orbital,diabatic}
+hlsdiag(18)=energd(1)
+hlsdiag(19)=energd(2)
+hlsdiag(20)=energd(3)
+es12(i)=energd(1)
+es22(i)=energd(2)
+es32(i)=energd(3)
+{mrci;closed,5,1,1,0;occ,8,3,3,0;wf,20,2,0;state,3;noexc;orbital,diabatic;save,6106.2}
+
+{mrci,swap;closed,5,1,1,0;occ,8,3,3,0;wf,20,3,0;state,3;orbital,diabatic}
+hlsdiag(21)=energd(1)
+hlsdiag(22)=energd(2)
+hlsdiag(23)=energd(3)
+es13(i)=energd(1)
+es23(i)=energd(2)
+es33(i)=energd(3)
+{mrci;closed,5,1,1,0;occ,8,3,3,0;wf,20,3,0;state,3;noexc;orbital,diabatic;save,6107.2}
+
+{mrci,swap;closed,5,1,1,0;occ,8,3,3,0;wf,20,4,0;state,2;orbital,diabatic}
+hlsdiag(24)=energd(1)
+hlsdiag(25)=energd(2)
+es14(i)=energd(1)
+es24(i)=energd(2)
+{mrci;closed,5,1,1,0;occ,8,3,3,0;wf,20,4,0;state,2;noexc;orbital,diabatic;save,6108.2}
+
+! Original SO approximation: full-MRCI ENERGD diagonal, NOEXC couplings.
+text,ARHE_SPIN_ORBIT_MATRIX
+{mrci;hlsmat,ls,6101.2,6102.2,6103.2,6104.2,6105.2,6106.2,6107.2,6108.2;print,vls=0,hls=2;options,hlstrans=1}
+
+! All symmetry-allowed L components on the saved NOEXC functions.
+! C2v: (1,2,3,4)=(A1,B1,B2,A2), molecular axis z.
+text,ARHE_ORBITAL_L_TRIPLET
+{mrci;trans,6101.2,6103.2,lx}
+{mrci;trans,6102.2,6104.2,lx}
+{mrci;trans,6101.2,6102.2,ly}
+{mrci;trans,6103.2,6104.2,ly}
+{mrci;trans,6101.2,6104.2,lz}
+{mrci;trans,6102.2,6103.2,lz}
+text,ARHE_ORBITAL_L_SINGLET
+{mrci;trans,6105.2,6107.2,lx}
+{mrci;trans,6106.2,6108.2,lx}
+{mrci;trans,6105.2,6106.2,ly}
+{mrci;trans,6107.2,6108.2,ly}
+{mrci;trans,6105.2,6108.2,lz}
+{mrci;trans,6106.2,6107.2,lz}
+enddo
+enddo
+
+! Full-MRCI Davidson energies in Hartree; ET/ES = spin, then root and irrep.
+{table,r,et11,et21,et31,et41;title,Triplet A1 ENERGD;digits,2,10,10,10,10}
+{table,r,et12,et22,et32;title,Triplet B1 ENERGD;digits,2,10,10,10}
+{table,r,et13,et23,et33;title,Triplet B2 ENERGD;digits,2,10,10,10}
+{table,r,et14,et24;title,Triplet A2 ENERGD;digits,2,10,10}
+{table,r,es11,es21,es31,es41,es51;title,Singlet A1 ENERGD;digits,2,10,10,10,10,10}
+{table,r,es12,es22,es32;title,Singlet B1 ENERGD;digits,2,10,10,10}
+{table,r,es13,es23,es33;title,Singlet B2 ENERGD;digits,2,10,10,10}
+{table,r,es14,es24;title,Singlet A2 ENERGD;digits,2,10,10}

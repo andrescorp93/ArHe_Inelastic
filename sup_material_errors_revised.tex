@@ -1,0 +1,275 @@
+\documentclass{article}
+\usepackage{graphicx} % Required for inserting images
+\usepackage[style=chem-angew,backend=biber]{biblatex}
+\usepackage[top=1.5cm, left=1.5cm, right=1.5cm, bottom=1.5cm]{geometry}
+\usepackage{authblk}
+\usepackage{hyperref}
+\usepackage{titlesec}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage[export]{adjustbox}
+\usepackage{wrapfig}
+\usepackage{multirow}
+\usepackage{array}
+\bibliography{refs.bib}
+\DeclareGraphicsExtensions{.pdf}
+
+\newcommand{\Ai}{\operatorname{Ai}}
+\newcommand{\Bi}{\operatorname{Bi}}
+
+\begin{document}
+
+\section*{Supplementary material}
+
+\subsection*{Numerical error estimation}
+
+The numerical error is evaluated in two stages. Local indicators associated with the Airy propagation are accumulated to obtain a matrix-valued diagnostic for the error in the logarithmic derivative. Its effect on the reactance and scattering matrices is then obtained by varying the matching formulas. Throughout this section, $\delta$ denotes a first-order variation. Products of two variations are of second order and are omitted from the linearized formulas.
+
+\subsubsection*{Local indicators and their accumulation}
+
+On the interval $[x_n,x_{n+1}]$, let $\bar x_n=(x_n+x_{n+1})/2$ and let the columns of the unitary matrix $\mathbf U_n$ diagonalize $\mathbf W(\bar x_n)$:
+\begin{equation}
+ \mathbf U_n^\dagger\mathbf W(\bar x_n)\mathbf U_n
+ =\operatorname{diag}(\kappa_{n1}^2,\ldots,\kappa_{nN}^2),
+ \qquad
+ \mathbf D_n=\mathbf U_n^\dagger\mathbf W'(\bar x_n)\mathbf U_n.
+ \label{eq:s-local-basis}
+\end{equation}
+Here $N$ is the number of channels in the block. The local Airy reference problem retains the diagonal part of the linear term. The terms omitted from its interaction matrix are therefore
+\begin{equation}
+ \Delta\mathbf W_n(x)
+ =(x-\bar x_n)\operatorname{offdiag}(\mathbf D_n)
+ +\tfrac12(x-\bar x_n)^2
+   \mathbf U_n^\dagger\mathbf W''(\bar x_n)\mathbf U_n
+ +O((x-\bar x_n)^3).
+ \label{eq:s-local-residual}
+\end{equation}
+This expansion distinguishes the neglected off-diagonal linear term from the curvature contribution; the latter does not vanish merely because a linear reference potential is used~\cite{alexander1984hybrid}.
+
+For clarity, the following equations specify the diagnostic implemented in the calculation supplied for the error analysis. For channel $j$, define
+\begin{equation}
+ b_{nj}=\frac{\kappa_{nj}^2}{(\mathbf D_n)_{jj}},
+ \qquad
+ m_{nj}=\max_{k\ne j}|(\mathbf D_n)_{kj}|.
+ \label{eq:s-indicator-parameters}
+\end{equation}
+Let $\xi_{nj}(x)=a_{nj}(x-\bar x_n+b_{nj})$ be the Airy argument used by the local propagator, where $a_{nj}$ is its channel-dependent coordinate scale. The local quantity stored by the implementation is
+\begin{equation}
+ e_{nj}=
+ \frac{m_{nj}}{[(\mathbf D_n)_{jj}]^{2/3}}
+ \int_{\xi_{nj}(x_n)}^{\xi_{nj}(x_{n+1})}
+ \Ai(\xi)\Bi(\xi)(\xi+b_{nj})\,d\xi.
+ \label{eq:s-implemented-local-indicator}
+\end{equation}
+Equation~\eqref{eq:s-implemented-local-indicator} records the implemented Airy-based indicator; it is not asserted to be a rigorous bound on the local defect. In particular, although Eq.~\eqref{eq:s-local-residual} identifies a separate second-derivative contribution, that contribution is not included in the supplied accumulation algorithm. The use of a maximum off-diagonal coefficient also compresses channel-coupling information into a single value for each channel.
+
+The Airy integrals are evaluated by adaptive quadrature. For large positive Airy arguments, exponentially scaled functions are used to evaluate their product without the separate overflow and underflow of $\Bi$ and $\Ai$. Define the diagonal matrix
+\begin{equation}
+ \mathbf E_n=\operatorname{diag}(e_{n1},\ldots,e_{nN}).
+ \label{eq:s-local-indicator-matrix}
+\end{equation}
+Starting from $\widehat{\delta\mathbf Y}_0=\mathbf0$, the implemented accumulation has the form
+\begin{equation}
+ \widehat{\delta\mathbf Y}_{n+1}
+ =\mathbf P_n\bigl(\widehat{\delta\mathbf Y}_n+\mathbf E_n\bigr)
+   \mathbf P_n^\dagger,
+ \label{eq:s-implemented-accumulation}
+\end{equation}
+where $\mathbf P_n$ is the unitary transformation applied at that step. Thus, local contributions are added as matrices and transformed between the bases used in the propagation. They are not combined as statistically independent random uncertainties.
+
+Before matching, this diagnostic must be expressed in the same basis as $\mathbf Y_{\max}$. If the final logarithmic derivative is transformed according to $\mathbf Y_{\max}=\mathbf B_\infty\mathbf Y_M\mathbf B_\infty^\dagger$, the corresponding diagnostic is
+\begin{equation}
+ \widehat{\delta\mathbf Y}_{\max}
+ =\mathbf B_\infty\widehat{\delta\mathbf Y}_M
+   \mathbf B_\infty^\dagger,
+ \label{eq:s-final-basis}
+\end{equation}
+where $M$ is the number of radial intervals.
+
+The accumulation in Eq.~\eqref{eq:s-implemented-accumulation} should be distinguished from propagation of a first-order perturbation through the logarithmic-derivative map itself. For a step written as
+\begin{equation}
+ \mathcal P_n(\mathbf Y)
+ =\mathbf J_{4,n}
+ -\mathbf J_{3,n}(\mathbf Y+\mathbf J_{1,n})^{-1}\mathbf J_{2,n},
+ \label{eq:s-propagation-map}
+\end{equation}
+variation at fixed $\mathbf J_{a,n}$ gives
+\begin{equation}
+ D\mathcal P_n[\delta\mathbf Y]
+ =\mathbf J_{3,n}\mathbf A_n^{-1}
+   \delta\mathbf Y\,\mathbf A_n^{-1}\mathbf J_{2,n},
+ \qquad \mathbf A_n=\mathbf Y+\mathbf J_{1,n}.
+ \label{eq:s-propagation-variation}
+\end{equation}
+A first-order error recursion would therefore propagate the incoming perturbation using Eq.~\eqref{eq:s-propagation-variation} and add a local defect in the same output basis. Equation~\eqref{eq:s-implemented-accumulation} does not include this amplification or attenuation, and its local contributions may cancel. It is consequently an accumulated numerical indicator rather than a certified global error bound.
+
+\subsubsection*{Variation of the reactance matrix}
+
+At a fixed matching radius and energy, introduce
+\begin{equation}
+ \mathbf A=\mathbf G'-\mathbf Y_{\max}\mathbf G,
+ \qquad
+ \mathbf B=\mathbf F'-\mathbf Y_{\max}\mathbf F,
+ \qquad
+ \mathbf R=-\mathbf A^{-1}\mathbf B.
+ \label{eq:s-matching}
+\end{equation}
+The reference-function matrices $\mathbf F$, $\mathbf G$ and their radial derivatives are held fixed when varying $\mathbf Y_{\max}$. Hence
+\begin{equation}
+ \delta\mathbf A=-\delta\mathbf Y_{\max}\mathbf G,
+ \qquad
+ \delta\mathbf B=-\delta\mathbf Y_{\max}\mathbf F.
+ \label{eq:s-matching-variations}
+\end{equation}
+Using $\delta(\mathbf A^{-1})=-\mathbf A^{-1}\delta\mathbf A\,\mathbf A^{-1}$, we obtain
+\begin{align}
+ \delta\mathbf R
+ &=\mathbf A^{-1}\delta\mathbf A\,\mathbf A^{-1}\mathbf B
+   -\mathbf A^{-1}\delta\mathbf B \notag\\
+ &=\boxed{\mathbf A^{-1}\delta\mathbf Y_{\max}
+                 (\mathbf F+\mathbf G\mathbf R)}.
+ \label{eq:s-delta-R}
+\end{align}
+The order of the factors must be retained because the matrices do not generally commute. Both the inverse matrix and the right-hand matching factor contribute to this variation. In particular, the result is linear in $\delta\mathbf Y_{\max}$.
+
+For a finite perturbation $\Delta\mathbf Y$, an exact identity provides an independent check:
+\begin{equation}
+ \mathbf R(\mathbf Y_{\max}+\Delta\mathbf Y)
+ -\mathbf R(\mathbf Y_{\max})
+ =(\mathbf A-\Delta\mathbf Y\,\mathbf G)^{-1}
+   \Delta\mathbf Y(\mathbf F+\mathbf G\mathbf R),
+ \label{eq:s-finite-R}
+\end{equation}
+provided the perturbed matching matrix remains invertible. Expanding its inverse to first order recovers Eq.~\eqref{eq:s-delta-R}.
+
+\subsubsection*{Variation of the scattering matrix}
+
+For the reactance matrix entering the physical open-channel matching, write
+\begin{equation}
+ \mathbf C=\mathbf I+i\mathbf R,
+ \qquad
+ \mathbf S=\mathbf C^{-1}(\mathbf I-i\mathbf R).
+ \label{eq:s-cayley}
+\end{equation}
+Variation of both factors yields
+\begin{align}
+ \delta\mathbf S
+ &=-i\mathbf C^{-1}\delta\mathbf R\,\mathbf S
+   -i\mathbf C^{-1}\delta\mathbf R \notag\\
+ &=-i\mathbf C^{-1}\delta\mathbf R(\mathbf S+\mathbf I)
+   =\boxed{-2i\mathbf C^{-1}\delta\mathbf R\,\mathbf C^{-1}},
+ \label{eq:s-delta-S}
+\end{align}
+where $\mathbf S+\mathbf I=2\mathbf C^{-1}$ has been used. This expression contains one factor of $\delta\mathbf R$ and is a first-order variation, rather than a quadratic product of perturbations. For a finite change $\Delta\mathbf R$, the corresponding exact identity is
+\begin{equation}
+ \mathbf S(\mathbf R+\Delta\mathbf R)-\mathbf S(\mathbf R)
+ =-2i(\mathbf C+i\Delta\mathbf R)^{-1}
+       \Delta\mathbf R\,\mathbf C^{-1}.
+ \label{eq:s-finite-S}
+\end{equation}
+If closed channels are present, their boundary conditions must be imposed consistently before identifying the physical open-channel $\mathbf R$ and $\delta\mathbf R$ used in Eq.~\eqref{eq:s-delta-S}. Any additional elimination map must also be varied.
+
+\subsubsection*{Interpretation and reporting of the estimate}
+
+Insertion of $\widehat{\delta\mathbf Y}_{\max}$ into Eqs.~\eqref{eq:s-delta-R} and \eqref{eq:s-delta-S} gives the corresponding first-order sensitivity diagnostic for $\mathbf R$ and $\mathbf S$. For a consistent submultiplicative matrix norm, the linear terms satisfy
+\begin{align}
+ \|\delta\mathbf R\|
+ &\le\|\mathbf A^{-1}\|\,\|\delta\mathbf Y_{\max}\|
+       \,\|\mathbf F+\mathbf G\mathbf R\|,\\
+ \|\delta\mathbf S\|
+ &\le2\|\mathbf C^{-1}\|^2\|\delta\mathbf R\|.
+ \label{eq:s-error-norms}
+\end{align}
+These relations show that matching sensitivity must be considered in addition to the size of the accumulated logarithmic-derivative indicator.
+
+A relative matrix diagnostic can be defined, for example, as
+\begin{equation}
+ \epsilon_S=\frac{\|\delta\mathbf S\|_F}{\|\mathbf S\|_F},
+ \qquad
+ \|\mathbf M\|_F=\left(\sum_{ij}|M_{ij}|^2\right)^{1/2}.
+ \label{eq:s-relative-error}
+\end{equation}
+For individual elements, $|\delta S_{ij}|$ should be reported alongside $|S_{ij}|$; relative errors are ill-conditioned when $S_{ij}$ is close to zero. A matrix-level percentage cannot be interpreted directly as a uniform relative error for all transition cross sections or rate constants. The diagnostic concerns numerical propagation and matching and does not include uncertainties in the PECs, interaction matrix elements, or physical model. Quantitative accuracy claims require evaluation with the linearized matching formulas and independent convergence checks under refinement of the radial grid and matching conditions.
+
+% AUTHOR NOTE: The previous errors_graph.png and the 0.5 percent claim have
+% been withheld here. Recompute the plot with the corrected first-order
+% matching formulas and a consistent final basis before restoring a numerical
+% error statement. The supplied notebook accumulates only the off-diagonal
+% local indicator and does not implement Eq. (s-propagation-variation).
+
+\clearpage
+
+\subsection*{Additional cross sections}
+
+The elastic scattering cross-sections for the s-states ($1s_5$, $1s_4$) and p-states ($2p_{10}$, $2p_9$, $2p_8$, $2p_7$, $2p_6$) are presented in Figures~\ref{fig1:elastic_s}, \ref{fig2:elastic_p8-10}, and \ref{fig3:elastic_p6-7}. For the s-states, the cross-sections exhibit a monotonic decrease with increasing collision energy, which is a direct consequence of the repulsive character of their potential energy curves. At energies below $1000~\text{cm}^{-1}$, which correspond to the average kinetic energy at room temperature, the elastic cross-sections are approximately $2 \cdot 10^{-14}~\text{cm}^{2}$. In contrast, the p-states demonstrate a pronounced glory-type behavior, with characteristic oscillations arising from the interference between trajectories scattered by reflecting the attractive nature of potentials. At thermal energies, their cross-sections are about $2.5 \cdot 10^{-14}~\text{cm}^{2}$.
+
+The diffusion (momentum transfer) cross-sections for the same states are shown in Figures~\ref{fig4:diffuse_s}, \ref{fig5:diffuse_p8-10}, and \ref{fig6:diffuse_p6-7}. For all states, the diffusion cross-sections are approximately five times smaller than the corresponding total elastic cross-sections. The s-state diffusion cross-sections decrease smoothly with energy, while those for the p-states retain weak oscillatory modulations. The calculated diffusion coefficients at temperatures relevant for active media are about $10~\text{cm}^{2}/\text{s}$.
+
+The inelastic cross-sections for the $2p_{8} \leftrightarrow 2p_{9}$ transition for $\Omega = 2$, computed using the Airy propagator (CC) and EBDW methods, are depicted in Figure~\ref{fig7:inelastic_2p8-2p9}. The CC cross sections reveal a complex resonance structure, including a sharp rise near the threshold and pronounced oscillations at higher energies. The EBDW approximation yields significantly smaller cross sections and fails to reproduce any of the resonant features, demonstrating its inadequacy for this transition.
+
+Figure~\ref{fig8:inelastic_2p9-2p10} presents the inelastic cross-sections for the $2p_{9} \rightarrow 2p_{10}$ transition for $\Omega = 0^-$. The cross section exhibits a sharp increase above the energy threshold (around $4000~\text{cm}^{-1}$), followed by complex oscillatory behavior. This structure is characteristic of nonadiabatic transitions between closely lying fine-structure levels of the p-state manifold. The comparison with the EBDW results, which are not shown here, would further highlight the importance of a rigorous close-coupling treatment.
+
+\begin{figure}[ht]
+	\centering
+	\includegraphics[width=0.8\textwidth]{Figure_1_sup.pdf}
+	\caption{Elastic cross sections for s-states}
+	\label{fig1:elastic_s}
+\end{figure}
+
+\begin{figure}[ht]
+	\centering
+	\includegraphics[width=0.8\textwidth]{Figure_2_sup.pdf}
+	\caption{Elastic cross sections for p-states (8-10)}
+	\label{fig2:elastic_p8-10}
+\end{figure}
+
+\begin{figure}[ht]
+	\centering
+	\includegraphics[width=0.8\textwidth]{Figure_5_sup.pdf}
+	\caption{Elastic cross sections for p-states (6-7)}
+	\label{fig3:elastic_p6-7}
+\end{figure}
+
+\begin{figure}[ht]
+	\centering
+	\includegraphics[width=0.8\textwidth]{Figure_3_sup.pdf}
+	\caption{Transport cross sections for s-states}
+	\label{fig4:diffuse_s}
+\end{figure}
+
+\begin{figure}[ht]
+	\centering
+	\includegraphics[width=0.8\textwidth]{Figure_4_sup.pdf}
+	\caption{Transport cross sections for p-states (8-10)}
+	\label{fig5:diffuse_p8-10}
+\end{figure}
+
+\begin{figure}[ht]
+	\centering
+	\includegraphics[width=0.8\textwidth]{Figure_6_sup.pdf}
+	\caption{Transport cross sections for p-states (6-7)}
+	\label{fig6:diffuse_p6-7}
+\end{figure}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.8\textwidth]{2p8-2p9_omega2.png}
+    \caption{Inelastic cross sections for $2p_8-2p_9$ transitions, $\Omega=2$}
+    \label{fig7:inelastic_2p8-2p9}
+\end{figure}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.8\textwidth]{2p9-2p10_omega0m.png}
+    \caption{Inelastic cross sections for $2p_9-2p_{10}$ transitions, $\Omega=0-$}
+    \label{fig8:inelastic_2p9-2p10}
+\end{figure}
+
+
+\clearpage
+
+\printbibliography
+
+\end{document}
