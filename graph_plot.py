@@ -25,6 +25,6 @@ plt.rcParams['lines.linewidth'] = 2
 # elastic_plot(dirs, colors)
 elastic_plot(dirp, colorp)
 # diffuse_plot(dirs, colors)
-# diffuse_plot(dirp, colorp)
+diffuse_plot(dirp, colorp)
 # inelastic_plot(dirs)
 # inelastic_plot(dirp)

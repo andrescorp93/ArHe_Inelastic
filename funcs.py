@@ -30,20 +30,31 @@ nist_energies = {'1s5':  93143.7600, '1s4':  93750.5978, '1s3':  94553.6652, '1s
 
 weights_omegas = {'0-': 1, '0+': 1, '1': 2, '2': 2}
 
-colors = {'1s5': '#a6cee3',
-          '1s4': '#1f78b4',
-          '1s3': '#b2df8a',
-          '1s2': '#33a02c'}
+colors = {'1s5': '#1f78b4',
+          '1s4':'#33a02c',
+          '1s3':'#e31a1c',
+          '1s2':'#ff7f00'}
 
-colorp = {'2p10': '#a6cee3',
-          '2p9': '#1f78b4',
-          '2p8': '#b2df8a',
-          '2p7': '#33a02c',
-          '2p6': '#fb9a99',
-          '2p5': '#e31a1c',
-          '2p4': '#fdbf6f',
-          '2p3': '#ff7f00',
-          '2p2': '#cab2d6',
+# colorp = {'2p10': '#a6cee3',
+        #   '2p9': '#1f78b4',
+        #   '2p8': '#b2df8a',
+        #   '2p7': '#33a02c',
+        #   '2p6': '#fb9a99',
+        #   '2p5': '#e31a1c',
+        #   '2p4': '#fdbf6f',
+        #   '2p3': '#ff7f00',
+        #   '2p2': '#cab2d6',
+        #   '2p1': '#6a3d9a'}
+
+colorp = {'2p10': '#1f78b4',
+          '2p9': '#33a02c',
+          '2p8': '#e31a1c',
+          '2p7': '#ff7f00',
+          '2p6': '#6a3d9a',
+          '2p5':  '#1f78b4',
+          '2p4': '#33a02c',
+          '2p3': '#e31a1c',
+          '2p2': '#ff7f00',
           '2p1': '#6a3d9a'}
 
 lines = {'0+':'-',
@@ -53,12 +64,12 @@ lines = {'0+':'-',
          '3':(5, (10, 3)),
          'nist': (0, (1, 1))}
 
-spatchom = [mlines.Line2D([], [], color='black', linestyle=lines[k], label=f'$\Omega = {k}$') for k in lines.keys() if k != 'nist' and int(k[0]) < 3]
+spatchom = [mlines.Line2D([], [], color='black', linestyle=lines[k], label=f'$\\Omega = {k}$') for k in lines.keys() if k != 'nist' and int(k[0]) < 3]
 # spatchom.append(mlines.Line2D([], [], color='black', linestyle=lines['nist'], label='NIST'))
 spatchst = [mlines.Line2D([], [], color=colors[k], linestyle='-', label=f'${k[:2]}_{{{k[2:]}}}$') for k in colors.keys() if k != 'nist' and int(k[2:]) > 3]
-ppatchom = [mlines.Line2D([], [], color='black', linestyle=lines[k], label=f'$\Omega = {k}$') for k in lines.keys() if k != 'nist']
+ppatchom = [mlines.Line2D([], [], color='black', linestyle=lines[k], label=f'$\\Omega = {k}$') for k in lines.keys() if k != 'nist']
 # ppatchom.append(mlines.Line2D([], [], color='black', linestyle=lines['nist'], label='NIST'))
-ppatchst = [mlines.Line2D([], [], color=colorp[k], linestyle='-', label=f'${k[:2]}_{{{k[2:]}}}$') for k in colorp.keys() if k != 'nist' and int(k[2:]) > 5]
+ppatchst = [mlines.Line2D([], [], color=colorp[k], linestyle='-', label=f'${k[:2]}_{{{k[2:]}}}$') for k in colorp.keys() if k != 'nist' and int(k[2:]) > 7]
 
 
 def model_potential(u0, eps, x):
@@ -453,7 +464,7 @@ def elastic_plot(dirgroup, palette):
         omega = dir[2:-2] if dir[2] != '0' else ('0+' if dir[2:5]=='0_p' else '0-')
         signs = labels[group][omega]
         for i in range(n):
-            if (signs[i][1] == 'p' and int(signs[i][2:]) > 5) or (signs[i][1] == 's' and int(signs[i][2:]) > 3):
+            if (signs[i][1] == 'p' and np.abs(int(signs[i][2:]) - 6.5) <= 1) or (signs[i][1] == 's' and int(signs[i][2:]) > 3):
                 eplot = np.linspace(np.min(e[np.argwhere(sigmas[:,i,i] != 0)]), np.max(e[np.argwhere(sigmas[:,i,i] != 0)]), 600)
                 spl = make_interp_spline(e[np.argwhere(sigmas[:,i,i] != 0)].transpose()[0], np.log10(sigmas[np.argwhere(sigmas[:,i,i] != 0),i,i].transpose()[0]))
                 sigmaplot = np.power(10, spl(eplot))
@@ -465,10 +476,14 @@ def elastic_plot(dirgroup, palette):
     plt.xlabel('$E_{col}$, cm${}^{-1}$')
     plt.ylabel('$\sigma_{t}$, $10^{-14}$ cm${}^{2}$')
     if group == 'p':
+        ppatchom = [mlines.Line2D([], [], color='black', linestyle=lines[k], label=f'$\\Omega = {k}$') for k in lines.keys() if k != 'nist'and int(k[0]) < 3]
+        ppatchst = [mlines.Line2D([], [], color=colorp[k], linestyle='-', label=f'${k[:2]}_{{{k[2:]}}}$') for k in colorp.keys() if k != 'nist' and np.abs(int(k[2:]) - 6.5) <= 1]
         legend1 = plt.legend(handles=ppatchst, loc=1)
         plt.legend(handles=ppatchom, loc=9)
         plt.gca().add_artist(legend1)
     elif group == 's':
+        spatchom = [mlines.Line2D([], [], color='black', linestyle=lines[k], label=f'$\\Omega = {k}$') for k in lines.keys() if k != 'nist' and int(k[0]) < 3]
+        spatchst = [mlines.Line2D([], [], color=colors[k], linestyle='-', label=f'${k[:2]}_{{{k[2:]}}}$') for k in colors.keys() if k != 'nist' and int(k[2:]) > 3]
         legend1 = plt.legend(handles=spatchst, loc=1)
         plt.legend(handles=spatchom, loc=9)
         plt.gca().add_artist(legend1)
@@ -483,7 +498,7 @@ def diffuse_plot(dirgroup, palette):
     for dir in dirgroup:
         r, hls, ddrls = load_matrices(dir)
         n = len(hls[0])
-        sig_mat = np.loadtxt(f'{dir}/sigmas_diff.txt', skiprows=1)
+        sig_mat = np.loadtxt(f'{dir}/sigmas_diff_airy.txt', skiprows=1)
         e = sig_mat[:,0]
         emax.append(np.max(e))
         emin.append(np.min(e))
@@ -494,7 +509,7 @@ def diffuse_plot(dirgroup, palette):
         omega = dir[2:-2] if dir[2] != '0' else ('0+' if dir[2:5]=='0_p' else '0-')
         signs = labels[group][omega]
         for i in range(n):
-            if (signs[i][1] == 'p' and int(signs[i][2:]) > 7) or (signs[i][1] == 's' and int(signs[i][2:]) > 3):
+            if (signs[i][1] == 'p' and np.abs(int(signs[i][2:]) - 6.5) <= 1) or (signs[i][1] == 's' and int(signs[i][2:]) > 3):
                 eplot = np.linspace(np.min(e[np.argwhere(sigmas[:,i] != 0)]), np.max(e[np.argwhere(sigmas[:,i] != 0)]), 600)
                 spl = make_interp_spline(e[np.argwhere(sigmas[:,i] != 0)].transpose()[0], np.log10(sigmas[np.argwhere(sigmas[:,i] != 0),i].transpose()[0]))
                 sigmaplot = np.power(10, spl(eplot))
@@ -502,17 +517,23 @@ def diffuse_plot(dirgroup, palette):
     # plt.xlim(-100, np.min(np.array(emax))-np.min(np.array(emin))+300)
     plt.grid(visible=False)
     plt.xlabel('$E_{col}$, cm${}^{-1}$')
-    plt.ylabel('$\sigma_{d}$, $10^{-14}$ cm${}^{2}$')
+    plt.ylabel('$\\sigma_{d}$, $10^{-14}$ cm${}^{2}$')
+    # plt.semilogy()
     if group == 'p':
+        ppatchom = [mlines.Line2D([], [], color='black', linestyle=lines[k], label=f'$\\Omega = {k}$') for k in lines.keys() if k != 'nist' and int(k[0]) < 3]
+        ppatchst = [mlines.Line2D([], [], color=colorp[k], linestyle='-', label=f'${k[:2]}_{{{k[2:]}}}$') for k in colorp.keys() if k != 'nist' and np.abs(int(k[2:]) - 6.5) <= 1]
         legend1 = plt.legend(handles=ppatchst, loc=1)
         plt.legend(handles=ppatchom, loc=9)
         plt.gca().add_artist(legend1)
     elif group == 's':
+        spatchom = [mlines.Line2D([], [], color='black', linestyle=lines[k], label=f'$\\Omega = {k}$') for k in lines.keys() if k != 'nist' and int(k[0]) < 3]
+        spatchst = [mlines.Line2D([], [], color=colors[k], linestyle='-', label=f'${k[:2]}_{{{k[2:]}}}$') for k in colors.keys() if k != 'nist' and int(k[2:]) > 3]
         legend1 = plt.legend(handles=spatchst, loc=1)
         plt.legend(handles=spatchom, loc=9)
         plt.gca().add_artist(legend1)
-    plt.savefig(f'images/Diffuse_{group}.eps')
-    plt.close()
+    # plt.savefig(f'images/Diffuse_{group}.eps')
+    # plt.close()
+    plt.show()
 
 
 def inelastic_plot(dirgroup):

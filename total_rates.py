@@ -30,9 +30,9 @@ exp_temp = np.array([375, 415, 470, 525, 600])
 #                             '2p8->2p10':{'T': exp_temp, 'k': 1.1e-11*np.ones(len(exp_temp)), 'errork': 0.3e-11*np.ones(len(exp_temp)), 'errort': 10, 'marker': 's'}},
 #                'Ivanov':{'1s5->1s4':{'T': 300, 'k': 2.1e-15, 'errork': 2e-16, 'marker': 'o'}}}
 
-experiments = {'Kuramshin':{'2p8->2p9':{'T': exp_temp, 'k': np.array([4.83e-11, 3.98e-11, 6.84e-11, 3.99e-11, 5.03e-11]), 'errork': 1.9e-11*np.ones(len(exp_temp)), 'marker': 's'},
-                            '2p9->2p10':{'T': exp_temp, 'k': np.array([6.25e-12, 4.50e-12, 7.68e-12, 5.45e-12, 7.32e-12]), 'errork': 2e-12*np.ones(len(exp_temp)), 'errort': 10, 'marker': 's'},
-                            '2p8->2p10':{'T': exp_temp, 'k': np.array([1.02e-11, 8.33e-12, 8.91e-12, 1.65e-11, 1.37e-11]), 'errork': 0.3e-11*np.ones(len(exp_temp)), 'errort': 10, 'marker': 's'}}}
+experiments = {'Kuramshin':{'2p8->2p9':{'T': exp_temp, 'k': np.array([7.50e-11, 6.06e-11, 1.13e-10, 5.97e-11, 7.81e-11]), 'errork': 1.9e-11*np.ones(len(exp_temp)), 'marker': 's'},
+                            '2p9->2p10':{'T': exp_temp, 'k': np.array([6.74e-12, 4.50e-12, 8.56e-12, 5.72e-12, 8.03e-12]), 'errork': 2e-12*np.ones(len(exp_temp)), 'errort': 10, 'marker': 's'},
+                            '2p8->2p10':{'T': exp_temp, 'k': np.array([1.21e-11, 9.39e-12, 1.02e-11, 2.10e-11, 1.70e-11]), 'errork': 0.3e-11*np.ones(len(exp_temp)), 'errort': 10, 'marker': 's'}}}
 
 constants = {}
 
@@ -115,7 +115,7 @@ plt.rcParams['font.size'] = 15
 plt.rcParams['image.cmap'] = 'Paired'
 plt.rcParams['axes.prop_cycle'] = cycler.cycler('color', colors)
 plt.rcParams['axes.formatter.use_mathtext'] = True
-plt.rcParams['figure.figsize'] = [8, 6]
+plt.rcParams['figure.figsize'] = [11, 7]
 plt.rcParams['savefig.format'] = 'png'
 plt.rcParams['lines.linewidth'] = 3
 
@@ -148,7 +148,7 @@ colorid = 1
 # plt.savefig(f'images/Figure_7_rev.pdf')
 # plt.close()
 
-plt.rcParams['figure.figsize'] = [11, 7]
+plt.rcParams['figure.figsize'] = [9, 7]
 colorid = 1
 
 for k in constants_p.keys():
@@ -169,14 +169,14 @@ for k in constants_p.keys():
                         states_exp = k.split('-')
                         states_exp[1] = states_exp[1][1:]
                         sign_exp = f'${{{states_exp[0][:2]}_{{{states_exp[0][2:]}}} \\rightarrow {states_exp[1][:2]}_{{{states_exp[1][2:]}}}}}$'
-                        plt.errorbar(res['T'], res['k'], yerr = res['errork'], fmt='.', label=f'{author}, {sign_exp}', color=colors[colorid], marker=res['marker'])
+                        plt.errorbar(res['T'], res['k'], yerr = res['errork'], fmt='.', label=f'{sign_exp}, experiment', color=colors[colorid], marker=res['marker'])
                     # elif trans == krev  and (trans != '2p8->2p9' or trans != '2p9->2p8'):
                     elif trans == krev:
                         res = experiments[author][krev]
                         states_exp = krev.split('-')
                         states_exp[1] = states_exp[1][1:]
                         sign_exp = f'${{{states_exp[0][:2]}_{{{states_exp[0][2:]}}} \\rightarrow {states_exp[1][:2]}_{{{states_exp[1][2:]}}}}}$'
-                        plt.errorbar(res['T'], res['k'], yerr = res['errork'], fmt='.', label=f'{author}, {sign_exp}', color=colors[colorid], marker=res['marker'])
+                        plt.errorbar(res['T'], res['k'], yerr = res['errork'], fmt='.', label=f'{sign_exp}, experiment', color=colors[colorid], marker=res['marker'])
             # plt.plot(constants_s['T'], constants_p[krev], label=sign, color=colors[colorid], linestyle='-')
             plt.plot(constants_s['T'], constants_p[k], label=f'{signrev}, CC approach', color=colors[colorid], linestyle='-')
             # plt.plot(constants_s['T'], constants_p_edwba[k], label=f'{signrev}, EDWBA', color=colors[colorid], linestyle='--')
@@ -186,7 +186,7 @@ plt.legend(ncol=3, columnspacing=0.6)
 # plt.legend()
 plt.xlabel('T, K')
 plt.ylabel('k, cm${}^{3}$/s')
-plt.ylim(1e-12, 1e-10)
+plt.ylim(8e-13, 2e-10)
 plt.show()
 # plt.savefig(f'images/Figure_7_Airy.png')
 # plt.close()
